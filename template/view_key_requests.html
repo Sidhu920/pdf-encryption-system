@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Key Requests – University Dashboard</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Open Sans", sans-serif;
+        margin: 0;
+        background: #f4f6fc;
+        display: flex;
+        min-height: 100vh;
+      }
+      .container {
+        display: flex;
+        width: 100%;
+      }
+      .sidebar {
+        width: 250px;
+        background-color: #1e3a8a;
+        color: white;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+      }
+      .sidebar h2 {
+        margin: 0;
+        font-size: 1.5em;
+        text-align: center;
+      }
+      .sidebar ul {
+        list-style: none;
+        padding: 0;
+        margin: 20px 0;
+      }
+      .sidebar ul li {
+        margin: 15px 0;
+      }
+      .sidebar ul li a {
+        color: white;
+        text-decoration: none;
+        font-weight: 600;
+        display: block;
+        padding: 10px;
+        border-radius: 6px;
+      }
+      .sidebar ul li a:hover,
+      .sidebar ul li a.active {
+        background-color: #142b6a;
+      }
+      .logout-btn {
+        background-color: #dc2626;
+        color: white;
+        padding: 12px;
+        border: none;
+        border-radius: 6px;
+        font-weight: 600;
+        cursor: pointer;
+        text-align: center;
+        text-decoration: none;
+        display: block;
+      }
+      .logout-btn:hover {
+        background-color: #b91c1c;
+      }
+      .content {
+        flex-grow: 1;
+        padding: 20px;
+      }
+      h1 {
+        color: #1e3a8a;
+        margin-bottom: 20px;
+      }
+      .card {
+        background-color: white;
+        border-radius: 12px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        padding: 30px;
+        max-width: 1000px;
+        margin: auto;
+        box-sizing: border-box;
+      }
+      .message {
+        margin-bottom: 15px;
+        font-weight: 600;
+      }
+      .message.success {
+        color: green;
+      }
+      .message.info {
+        color: #155724;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      table th,
+      table td {
+        padding: 12px 15px;
+        border: 1px solid #ddd;
+        text-align: left;
+      }
+      table th {
+        background-color: #f8f9fa;
+        color: #1e3a8a;
+        font-weight: 600;
+      }
+      .btn {
+        padding: 8px 16px;
+        border: none;
+        border-radius: 6px;
+        font-weight: 600;
+        cursor: pointer;
+        color: white;
+        margin-right: 8px;
+      }
+      .btn-approve {
+        background-color: #28a745;
+      }
+      .btn-approve:hover {
+        background-color: #218838;
+      }
+      .btn-reject {
+        background-color: #dc3545;
+      }
+      .btn-reject:hover {
+        background-color: #c82333;
+      }
+      .status-pending {
+        color: #856404;
+        background-color: #fff3cd;
+        padding: 4px 8px;
+        border-radius: 4px;
+      }
+      .status-approved {
+        color: #155724;
+        background-color: #d4edda;
+        padding: 4px 8px;
+        border-radius: 4px;
+      }
+      .status-rejected {
+        color: #721c24;
+        background-color: #f8d7da;
+        padding: 4px 8px;
+        border-radius: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <!-- Sidebar -->
+      <div class="sidebar">
+        <div>
+          <h2>Dashboard</h2>
+          <ul>
+            <li><a href="{% url 'university_dashboard' %}">Home</a></li>
+            <li><a href="{% url 'college_list' %}">Distribute</a></li>
+            <li><a href="{% url 'uploaded_papers' %}">Upload PDF</a></li>
+            <li>
+              <a href="{% url 'view_key_requests' %}" class="active"
+                >Key Requests</a
+              >
+            </li>
+          </ul>
+        </div>
+        <a href="{% url 'log_out' %}" class="logout-btn">Logout</a>
+      </div>
+
+      <!-- Main content -->
+      <div class="content">
+        <div class="card">
+          <h1>View Key Requests</h1>
+
+          {% if messages %} {% for message in messages %}
+          <div class="message {{ message.tags }}">{{ message }}</div>
+          {% endfor %} {% endif %}
+
+          <table>
+            <thead>
+              <tr>
+                <th>Requested By</th>
+                <th>PAT</th>
+                <th>Subject</th>
+                <th>Requested At</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for request in key_requests %}
+              <tr>
+                <!-- Username or email -->
+                <td>{{ request.requested_by.username }}</td>
+
+                <!-- PAT – the actual PAT (Paper ID) rendered correctly -->
+                <td>{{ request.paper.pat }}</td>
+
+                <!-- Subject – Exam rendered correctly -->
+                <td>{{ request.paper.subject_name }}</td>
+
+                <!-- Formatted date -->
+                <td>{{ request.requested_at|date:"D, d M Y H:i" }}</td>
+
+                <!-- Status badge -->
+                <td>
+                  <span class="status-{{ request.status }}">
+                    {{ request.get_status_display }}
+                  </span>
+                </td>
+
+                <!-- Only show buttons when pending -->
+                <td>
+                  {% if request.status == 'pending' %}
+                  <form method="post" style="display: inline; margin: 0">
+                    {% csrf_token %}
+                    <input
+                      type="hidden"
+                      name="request_id"
+                      value="{{ request.id }}"
+                    />
+                    <input type="hidden" name="action" value="approve" />
+                    <button type="submit" class="btn btn-approve">
+                      Approve
+                    </button>
+                  </form>
+                  <form method="post" style="display: inline; margin: 0">
+                    {% csrf_token %}
+                    <input
+                      type="hidden"
+                      name="request_id"
+                      value="{{ request.id }}"
+                    />
+                    <input type="hidden" name="action" value="reject" />
+                    <button type="submit" class="btn btn-reject">Reject</button>
+                  </form>
+                  {% else %} &mdash; {% endif %}
+                </td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="6" style="text-align: center; padding: 20px">
+                  No key requests found.
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Distribute Papers</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+    <style>
+      body {
+        font-family: "Open Sans", sans-serif;
+        margin: 0;
+        background: #f4f6fc;
+        display: flex;
+        min-height: 100vh;
+      }
+      .container {
+        display: flex;
+        width: 100%;
+      }
+      .sidebar {
+        width: 250px;
+        background-color: #1e3a8a;
+        color: white;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+      }
+      .sidebar h2 {
+        margin: 0;
+        font-size: 1.5em;
+        text-align: center;
+      }
+      .sidebar ul {
+        list-style: none;
+        padding: 0;
+        margin: 20px 0;
+      }
+      .sidebar ul li {
+        margin: 15px 0;
+      }
+      .sidebar ul li a {
+        color: white;
+        text-decoration: none;
+        font-weight: 600;
+        display: block;
+        padding: 10px;
+        border-radius: 6px;
+      }
+      .sidebar ul li a:hover {
+        background-color: #142b6a;
+      }
+      .sidebar ul li a.active {
+        background-color: #142b6a;
+      }
+      .logout-btn {
+        background-color: #dc2626;
+        color: white;
+        padding: 12px;
+        border: none;
+        border-radius: 6px;
+        font-weight: 600;
+        cursor: pointer;
+        text-align: center;
+        text-decoration: none;
+        display: block;
+      }
+      .logout-btn:hover {
+        background-color: #b91c1c;
+      }
+      .content {
+        flex-grow: 1;
+        padding: 20px;
+      }
+      h1 {
+        color: #1e3a8a;
+      }
+      .card {
+        background-color: white;
+        border-radius: 12px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        padding: 30px;
+        max-width: 850px;
+        width: 100%;
+        margin: auto;
+        margin-top: 40px;
+        box-sizing: border-box;
+      }
+      label {
+        font-weight: 600;
+        display: block;
+        margin-top: 15px;
+      }
+      input[type="text"],
+      input[type="file"] {
+        width: 100%;
+        padding: 10px;
+        margin-top: 5px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        box-sizing: border-box;
+      }
+      button {
+        background-color: #1e3a8a;
+        color: white;
+        padding: 12px 30px;
+        border: none;
+        border-radius: 6px;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 20px;
+      }
+      button:hover {
+        background-color: #142b6a;
+      }
+      .message {
+        margin-top: 15px;
+        font-weight: 600;
+      }
+      .message.success {
+        color: green;
+      }
+      .message.error {
+        color: red;
+      }
+      .message.warning {
+        color: orange;
+      }
+      .message.info {
+        color: blue;
+      }
+      .form-error {
+        color: red;
+        font-size: 0.9em;
+        margin-top: 5px;
+      }
+      @media (max-width: 768px) {
+        .container {
+          flex-direction: column;
+        }
+        .sidebar {
+          width: 100%;
+          flex-direction: row;
+          justify-content: space-between;
+          align-items: center;
+          padding: 10px;
+        }
+        .sidebar h2 {
+          font-size: 1.2em;
+        }
+        .sidebar ul {
+          display: flex;
+          margin: 0;
+        }
+        .sidebar ul li {
+          margin: 0 10px;
+        }
+        .logout-btn {
+          padding: 8px 20px;
+        }
+        .card {
+          padding: 20px;
+        }
+        button {
+          width: 100%;
+        }
+      }
+      @media (max-width: 600px) {
+        .sidebar ul {
+          flex-direction: column;
+          align-items: center;
+        }
+        .sidebar ul li {
+          margin: 5px 0;
+        }
+        .logout-btn {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="sidebar">
+        <div>
+          <h2>Dashboard</h2>
+          <ul>
+            <li><a href="{% url 'university_dashboard' %}">Home</a></li>
+            <li>
+              <a href="{% url 'college_list' %}" class="active">Distribute</a>
+            </li>
+            <li><a href="{% url 'uploaded_papers' %}">Upload PDF</a></li>
+            <li>
+              <a href="{% url 'view_key_requests' %}">Key Requests</a>
+            </li>
+          </ul>
+        </div>
+        <a href="{% url 'log_out' %}" class="logout-btn">Logout</a>
+      </div>
+
+      <div class="content">
+        <div class="card">
+          <h1>Distribute Encrypted Papers</h1>
+
+          <div class="distribution-status">
+            {% if messages %} {% for message in messages %}
+            <div
+              class="alert alert-{% if message.tags %}{{ message.tags }}{% endif %}"
+            >
+              {{ message }} {% if 'success' in message.tags %}
+              <div class="status-detail">
+                <i class="fas fa-check-circle"></i> Encrypted PDFs successfully
+                sent to selected colleges.
+              </div>
+              {% elif 'error' in message.tags %}
+              <div class="status-detail">
+                <i class="fas fa-times-circle"></i> Some distributions failed.
+                Check college emails.
+              </div>
+              {% endif %}
+            </div>
+            {% endfor %} {% endif %}
+          </div>
+
+          <form method="POST">
+            {% csrf_token %}
+
+            <div
+              style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px"
+            >
+              <div>
+                <h3 style="color: #1e3a8a; margin-bottom: 15px">
+                  <i class="fas fa-university"></i> Select Colleges
+                </h3>
+                <div style="max-height: 400px; overflow-y: auto">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Select</th>
+                        <th>College Name</th>
+                        <th>Email</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {% for college in colleges %}
+                      <tr>
+                        <td>
+                          <input
+                            type="checkbox"
+                            name="selected_colleges"
+                            value="{{ college.id }}"
+                          />
+                        </td>
+                        <td>
+                          {{ college.first_name }} {{ college.last_name }}
+                        </td>
+                        <td>{{ college.username }}</td>
+                      </tr>
+                      {% empty %}
+                      <tr>
+                        <td
+                          colspan="3"
+                          style="text-align: center; padding: 20px"
+                        >
+                          No colleges registered
+                        </td>
+                      </tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div>
+                <h3 style="color: #1e3a8a; margin-bottom: 15px">
+                  <i class="fas fa-file-pdf"></i> Select Paper
+                </h3>
+
+                <select
+                  name="paper_id"
+                  id="paperSelect"
+                  required
+                  onchange="showPDFViewLink()"
+                >
+                  <option value="">-- Choose Encrypted Paper --</option>
+                  {% for paper in encrypted_papers %}
+                  <option
+                    value="{{ paper.id }}"
+                    data-pdf-url="{{ paper.encrypted_pdf.url }}"
+                  >
+                    {{ paper.exam_name }} ({{ paper.subject_name }})
+                  </option>
+                  {% empty %}
+                  <option disabled>No papers available</option>
+                  {% endfor %}
+                </select>
+
+                <div
+                  id="pdfViewContainer"
+                  style="margin-top: 10px; display: none"
+                >
+                  <a
+                    id="pdfViewLink"
+                    href="#"
+                    target="_blank"
+                    style="color: #2563eb; text-decoration: underline"
+                  >
+                    👁️ View Encrypted PDF
+                  </a>
+                </div>
+                <div
+                  style="
+                    margin-top: 20px;
+                    padding: 15px;
+                    background: #f8f9fa;
+                    border-radius: 6px;
+                  "
+                >
+                  <h4 style="margin: 0 0 10px 0; color: #1e3a8a">
+                    <i class="fas fa-info-circle"></i> Distribution Notes
+                  </h4>
+                  <ul
+                    style="
+                      color: #666;
+                      font-size: 0.9em;
+                      margin: 0;
+                      padding-left: 20px;
+                    "
+                  >
+                    <li>
+                      Selected colleges will receive encrypted PDF via email
+                    </li>
+                    <li>Decryption keys remain secure in our system</li>
+                    <li>Allow up to 5 minutes for email delivery</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div style="text-align: center; margin-top: 30px">
+              <button type="submit">
+                <i class="fas fa-paper-plane"></i> Distribute Selected Paper
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
+<script>
+  function showPDFViewLink() {
+    const select = document.getElementById("paperSelect");
+    const viewContainer = document.getElementById("pdfViewContainer");
+    const viewLink = document.getElementById("pdfViewLink");
+
+    const selectedOption = select.options[select.selectedIndex];
+    const pdfUrl = selectedOption.getAttribute("data-pdf-url");
+
+    if (pdfUrl) {
+      viewLink.href = pdfUrl;
+      viewContainer.style.display = "block";
+    } else {
+      viewContainer.style.display = "none";
+    }
+  }
+</script>

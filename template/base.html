@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Encryption And Decryption</title>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <meta content="Free HTML Templates" name="keywords" />
+    <meta content="Free HTML Templates" name="description" />
+
+    <!-- Favicon -->
+    <link href="static/img/favicon.ico" rel="icon" />
+
+    <!-- Google Web Fonts -->
+    <link rel="preconnect" href="https://fonts.gstatic.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=Open+Sans:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Icon Font Stylesheet -->
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css"
+      rel="stylesheet"
+    />
+    <link href="static/lib/flaticon/font/flaticon.css" rel="stylesheet" />
+
+    <!-- Libraries Stylesheet -->
+    <link
+      href="static/lib/owlcarousel/assets/owl.carousel.min.css"
+      rel="stylesheet"
+    />
+    <link href="static/lib/animate/animate.min.css" rel="stylesheet" />
+
+    <!-- Customized Bootstrap Stylesheet -->
+    <link href="static/css/bootstrap.min.css" rel="stylesheet" />
+
+    <!-- Template Stylesheet -->
+    <link href="static/css/style.css" rel="stylesheet" />
+
+    <!-- Custom CSS for Fixed Background Image -->
+    <style>
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        overflow-x: hidden;
+      }
+
+      body {
+        background-image: url("static/img/your-background-image.jpg");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+        height: 100%;
+        overflow: hidden;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- Navbar Start -->
+    <nav
+      class="navbar navbar-expand-lg bg-white navbar-light shadow-sm py-3 py-lg-0 px-3 px-lg-0 fixed-top"
+    >
+      <a href="index.html" class="navbar-brand ms-lg-5">
+        <h1 class="display-5 m-0 text-primary">
+          Encryption<span class="text-secondary">And Decryption</span>
+        </h1>
+      </a>
+      <button
+        class="navbar-toggler"
+        type="button"
+        data-bs-toggle="collapse"
+        data-bs-target="#navbarCollapse"
+      >
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarCollapse">
+        <div class="navbar-nav ms-auto py-0">
+          {% if user.is_authenticated %}
+          <a
+            href="{% url 'log_out' %}"
+            class="nav-item nav-link active"
+            style="margin-right: 20px; font-size: 20px"
+            >Logout</a
+          >
+          {% else %}
+          <a
+            href="/"
+            class="nav-item nav-link"
+            style="margin-right: 20px; font-size: 20px"
+            >Home</a
+          >
+          <a
+            href="{% url 'user_login' %}"
+            class="nav-item nav-link"
+            style="margin-right: 20px; font-size: 20px"
+            >Login</a
+          >
+
+          <!-- Dropdown for Register -->
+          <div class="nav-item dropdown">
+            <a
+              href="#"
+              class="nav-link dropdown-toggle"
+              data-bs-toggle="dropdown"
+              style="margin-right: 20px; font-size: 20px"
+              >Register</a
+            >
+            <div class="dropdown-menu m-0">
+              <a href="{% url 'university_register' %}" class="dropdown-item"
+                >University Registration</a
+              >
+              <a href="{% url 'college_register' %}" class="dropdown-item"
+                >College Registration</a
+              >
+            </div>
+          </div>
+          {% endif %}
+
+          <a
+            href="tel:+123456789"
+            class="nav-item nav-link nav-contact bg-white text-white px-5 ms-lg-5"
+          ></a>
+        </div>
+      </div>
+    </nav>
+    <!-- Navbar End -->
+
+    {% block body %} {% endblock body %}
+
+    <!-- Fallback for Mobile Devices -->
+    <script>
+      if (window.innerWidth <= 768) {
+        document.body.style.backgroundAttachment = "scroll";
+      }
+    </script>
+
+    <!-- JavaScript Libraries -->
+    <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="static/lib/wow/wow.min.js"></script>
+    <script src="static/lib/easing/easing.min.js"></script>
+    <script src="static/lib/waypoints/waypoints.min.js"></script>
+    <script src="static/lib/owlcarousel/owl.carousel.min.js"></script>
+
+    <!-- Template Javascript -->
+    <script src="static/js/main.js"></script>
+    <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+
+    {% for message in messages %} {% if message.tags == 'success' %}
+    <script>
+      var m = "{{ message }}";
+      swal("Success!", m, "success");
+    </script>
+    {% elif message.tags == 'error' %}
+    <script>
+      var m = "{{ message }}";
+      swal("Error!", m, "error");
+    </script>
+    {% elif message.tags == 'info' %}
+    <script>
+      var m = "{{ message }}";
+      swal(m, "Take care of yourself!!!", "info");
+    </script>
+    {% endif %} {% endfor %}
+  </body>
+</html>
